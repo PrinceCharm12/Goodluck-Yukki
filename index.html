@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good luck, Yukki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<!-- PyScript runs the Python code at the bottom of this file (needs internet) -->
+<link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+<style>
+  :root{
+    --night:#14123a; --dusk:#2b2260; --gold:#ffc857; --rose:#ff8fa3; --mist:#f3eaff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:radial-gradient(120% 90% at 50% 110%,#5a2f7a 0%,var(--dusk) 40%,var(--night) 100%);
+    color:var(--mist); font-family:'Nunito',system-ui,sans-serif; overflow-x:hidden;
+  }
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  main{
+    position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1.4rem;padding:2rem 1.2rem 3rem;text-align:center;
+  }
+  h1{
+    font-family:'Fredoka',sans-serif;font-weight:600;margin:0;
+    font-size:clamp(2.4rem,9vw,5rem);line-height:1.05;letter-spacing:-.01em;
+    color:var(--gold);text-shadow:0 0 28px rgba(255,200,87,.55);
+    animation:glow 3.2s ease-in-out infinite;
+  }
+  @keyframes glow{50%{text-shadow:0 0 46px rgba(255,200,87,.9),0 0 90px rgba(255,143,163,.4)}}
+  .sub{margin:0;font-size:clamp(1rem,3.4vw,1.25rem);max-width:30rem;opacity:.92}
+  #msg{
+    min-height:7.2rem;width:min(34rem,100%);padding:1.4rem 1.5rem;border-radius:26px;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,200,87,.35);
+    backdrop-filter:blur(8px);font-size:clamp(1.1rem,3.6vw,1.4rem);line-height:1.5;
+    display:flex;align-items:center;justify-content:center;
+    animation:pop .6s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.8) translateY(14px);opacity:0}}
+  button{font:inherit;cursor:pointer;border:0}
+  #star{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.3rem;color:#3a2200;
+    padding:.95rem 2.1rem;border-radius:999px;background:linear-gradient(180deg,#ffe08a,var(--gold));
+    box-shadow:0 8px 0 #c98f1c,0 14px 30px rgba(255,200,87,.35);transition:transform .12s,box-shadow .12s;
+  }
+  #star:hover:not(:disabled){transform:translateY(-2px)}
+  #star:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 #c98f1c,0 6px 14px rgba(255,200,87,.3)}
+  #star:disabled{opacity:.55;cursor:wait}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+  #count{margin:0;font-weight:700;color:var(--rose)}
+  #mute{
+    position:fixed;top:14px;right:14px;z-index:3;background:rgba(255,255,255,.12);color:var(--mist);
+    border-radius:999px;padding:.55rem 1rem;font-weight:700;
+  }
+  #yay{
+    position:fixed;left:50%;top:14%;z-index:4;transform:translate(-50%,0) scale(0);pointer-events:none;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(1.7rem,7vw,3.6rem);text-align:center;
+    color:#fff;line-height:1.1;width:min(92vw,40rem);
+    text-shadow:0 0 18px var(--rose),0 0 40px var(--gold),0 4px 0 #b4234a;
+  }
+  #yay.show{animation:yay 2.8s cubic-bezier(.2,1.4,.4,1) forwards}
+  @keyframes yay{0%{transform:translate(-50%,0) scale(0) rotate(-8deg)}15%{transform:translate(-50%,0) scale(1.15) rotate(3deg)}
+    25%{transform:translate(-50%,0) scale(1) rotate(-2deg)}85%{opacity:1;transform:translate(-50%,0) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+  #pets{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  .petrow{
+    position:absolute;left:0;right:0;bottom:7vh;display:flex;justify-content:center;align-items:flex-end;
+    gap:clamp(.8rem,4vw,2.2rem);animation:rise 4.6s cubic-bezier(.2,1.1,.4,1) forwards;
+  }
+  .pet{
+    width:min(43vw,215px);padding:.55rem .55rem .75rem;border-radius:22px;text-align:center;
+    background:#ffffff;color:#2b1650;font-weight:700;line-height:1.25;opacity:1;
+    border:4px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.6);
+  }
+  .pet.cat{border-color:var(--rose)}
+  .pet img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block;margin-bottom:.45rem;background:#e9e4f5}
+  .pet .big{font-size:5.2rem;line-height:1.3;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#f1ecfb;border-radius:14px;margin-bottom:.45rem}
+  .pet small{display:block;font-size:.8rem;color:#5b4a7a;font-weight:600}
+  @keyframes rise{0%{transform:translateY(130%)}14%{transform:translateY(-16px)}20%{transform:translateY(6px)}26%{transform:translateY(0)}
+    88%{transform:translateY(0);opacity:1}100%{transform:translateY(-30px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#yay.show{animation-duration:2.8s}}
+  .tulips{position:fixed;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:clamp(2px,.8vw,10px);pointer-events:none;padding:0 clamp(2px,1vw,14px)}
+  .tulips.left{left:0}.tulips.right{right:0}
+  .tulip{width:clamp(40px,8vw,78px);transform-origin:50% 100%;animation:sway var(--d) ease-in-out infinite alternate}
+  .tulip svg{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:grow 1.4s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:var(--g);filter:drop-shadow(0 6px 10px rgba(0,0,40,.45)) drop-shadow(0 0 12px rgba(110,150,255,.35))}
+  .tulip svg.bloom{animation:bloom .7s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  @keyframes grow{from{transform:scaleY(0)}}
+  @keyframes bloom{0%{transform:scale(1)}40%{transform:scale(1.18,1.1)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.tulip,.tulip svg{animation:none}}
+  #gate{
+    position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:1.6rem;padding:2rem;text-align:center;
+    background:radial-gradient(100% 80% at 50% 100%,#5a2f7a,var(--night));transition:opacity .9s,visibility .9s;
+  }
+  #gate.gone{opacity:0;visibility:hidden}
+  #gate p{font-family:'Fredoka',sans-serif;font-size:clamp(1.4rem,5vw,2.2rem);margin:0;max-width:26rem}
+  #open{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.2rem;padding:1rem 2rem;border-radius:999px;
+    background:var(--rose);color:#3a0d1c;animation:bob 2s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  @media (prefers-reduced-motion:reduce){h1,#open,#msg{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gStem" x1="0" x2="1"><stop offset="0" stop-color="#3f6b34"/><stop offset=".5" stop-color="#6c9a55"/><stop offset="1" stop-color="#2f5429"/></linearGradient>
+  <linearGradient id="gLeaf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2d5a2e"/><stop offset=".6" stop-color="#4f8a47"/><stop offset="1" stop-color="#86b46a"/></linearGradient>
+  <linearGradient id="gPetalA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3556c9"/><stop offset="1" stop-color="#15227a"/></linearGradient>
+  <linearGradient id="gPetalB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f96f2"/><stop offset=".55" stop-color="#3a5fd2"/><stop offset="1" stop-color="#1d2f9a"/></linearGradient>
+  <linearGradient id="gPetalC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3c0fa"/><stop offset=".35" stop-color="#5a82e8"/><stop offset=".8" stop-color="#2744b8"/><stop offset="1" stop-color="#1a2a85"/></linearGradient>
+</defs></svg>
+<div class="tulips left" id="tulipsL" aria-hidden="true"></div>
+<div class="tulips right" id="tulipsR" aria-hidden="true"></div>
+<div id="pets" aria-hidden="true"></div>
+<div id="yay">YOU GOT IT MY BABY YUKKI!</div>
+
+<div id="gate">
+  <p>Yukki, open this when you need a little luck for your quiz.</p>
+  <button id="open">Open it (turn your sound on)</button>
+</div>
+
+<button id="mute" aria-pressed="false">Sound: on</button>
+
+<main>
+  <h1>You've got this, Yukki</h1>
+  <p class="sub">Quiz day is just you showing what you already know. I'm cheering for you from far away.</p>
+  <div id="msg" aria-live="polite">Loading your luck...</div>
+  <button id="star" disabled>Catch a lucky star</button>
+  <p id="count"></p>
+</main>
+
+<script>
+/* ---------- Animation + sound (JavaScript). Python below calls these. ---------- */
+const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, stars = [], rockets = [], bits = [], shoot = null;
+
+function resize(){
+  W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+  stars = Array.from({length: calm ? 60 : 160}, () => ({
+    x: Math.random()*W, y: Math.random()*H, r: (Math.random()*1.6+.4)*devicePixelRatio,
+    t: Math.random()*6.28, s: Math.random()*.03+.01
+  }));
+}
+addEventListener('resize', resize); resize();
+
+window.launchStar = (x, y) => {
+  const d = devicePixelRatio;
+  rockets.push({x: x*d, y: y*d, vy: -9*d, target: (innerHeight*(.12 + Math.random()*.25))*d,
+                vx: (Math.random()-.5)*2*d, hue: Math.random() < .5 ? 45 : 345});
+};
+function burst(x, y, hue, n){
+  const d = devicePixelRatio;
+  for(let i=0;i<n;i++){
+    const a = Math.random()*6.28, v = (Math.random()*5+1.5)*d;
+    bits.push({x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 1, hue: hue + Math.random()*20, r: (Math.random()*3+1.5)*d});
+  }
+}
+function star5(x, y, r, color){
+  cx.beginPath();
+  for(let i=0;i<10;i++){
+    const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*.45 : r;
+    cx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr);
+  }
+  cx.closePath(); cx.fillStyle = color; cx.fill();
+}
+function frame(){
+  cx.clearRect(0,0,W,H);
+  for(const s of stars){
+    s.t += s.s; const a = .45 + Math.sin(s.t)*.45;
+    cx.fillStyle = `rgba(255,244,214,${a})`; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+  }
+  if(!shoot && !calm && Math.random() < .004) shoot = {x: Math.random()*W*.8, y: Math.random()*H*.3, l: 1};
+  if(shoot){
+    cx.strokeStyle = `rgba(255,255,255,${shoot.l})`; cx.lineWidth = 2*devicePixelRatio;
+    cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x-90*devicePixelRatio, shoot.y-45*devicePixelRatio); cx.stroke();
+    shoot.x += 14*devicePixelRatio; shoot.y += 7*devicePixelRatio; shoot.l -= .03; if(shoot.l <= 0) shoot = null;
+  }
+  for(let i=rockets.length-1;i>=0;i--){
+    const r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy *= .985;
+    star5(r.x, r.y, 12*devicePixelRatio, `hsl(${r.hue} 100% 70%)`);
+    bits.push({x: r.x, y: r.y, vx: 0, vy: .5, life: .6, hue: r.hue, r: 2*devicePixelRatio});
+    if(r.y <= r.target || Math.abs(r.vy) < 1){ burst(r.x, r.y, r.hue, calm ? 20 : 70); rockets.splice(i,1); }
+  }
+  for(let i=bits.length-1;i>=0;i--){
+    const b = bits[i]; b.x += b.vx; b.y += b.vy; b.vy += .09*devicePixelRatio; b.life -= .014;
+    if(b.life <= 0){ bits.splice(i,1); continue; }
+    cx.fillStyle = `hsla(${b.hue} 100% 70% / ${b.life})`;
+    cx.beginPath(); cx.arc(b.x, b.y, b.r*b.life, 0, 6.28); cx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* Sounds are made with the Web Audio API, so no audio files are needed. */
+let ac = null, master = null, muted = false;
+function startAudio(){
+  if(ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+  // soft ambient pad: a gentle C major chord that drifts
+  [130.81, 196.0, 261.63, 329.63].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f; g.gain.value = .018;
+    l.frequency.value = .08 + i*.03; lg.gain.value = .012; l.connect(lg); lg.connect(g.gain);
+    o.connect(g); g.connect(master); o.start(); l.start();
+  });
+}
+function tone(freq, when, dur, type, vol){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(vol, when + .015);
+  g.gain.exponentialRampToValueAtTime(.0001, when + dur);
+  o.connect(g); g.connect(master); o.start(when); o.stop(when + dur + .05);
+}
+const PENTA = [0, 2, 4, 7, 9];
+window.playChime = (n) => {
+  if(!ac) return;
+  const semis = PENTA[n % 5] + 12*Math.floor((n % 10) / 5), f = 523.25 * Math.pow(2, semis/12), t = ac.currentTime;
+  tone(f, t, 1.4, 'triangle', .22); tone(f*2, t, .9, 'sine', .08); tone(f*3, t+.02, .5, 'sine', .04);
+  tone(f*1.5, t+.12, .8, 'sine', .06); // sparkle
+};
+window.fanfare = () => {
+  if(!ac) return;
+  const t = ac.currentTime;
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { tone(f, t + i*.09, 1.2, 'triangle', .2); tone(f/2, t + i*.09, 1.2, 'sine', .1); });
+  for(let i=0;i<5;i++) setTimeout(() => burst(innerWidth*devicePixelRatio*(.15+i*.18), innerHeight*devicePixelRatio*.3, i%2 ? 45 : 345, calm ? 15 : 60), i*140);
+};
+
+/* Random pet sounds, synthesized (no audio files) */
+function glide(type, f0, f1, t0, dur, vol, cutoff){
+  const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = type; f.type = 'lowpass'; f.frequency.value = cutoff;
+  o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(f); f.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .05);
+}
+window.petSound = (kind, delay) => {
+  if(!ac) return;
+  const t = ac.currentTime + (delay || 0);
+  if(kind === 'bark'){ glide('sawtooth', 520, 180, t, .14, .3, 1400); glide('sawtooth', 520, 180, t + .22, .14, .3, 1400); }
+  else if(kind === 'woof'){ glide('sawtooth', 300, 100, t, .3, .35, 700); }
+  else if(kind === 'yip'){ glide('square', 950, 650, t, .09, .15, 2500); glide('square', 1000, 700, t + .14, .09, .15, 2500); glide('square', 1050, 720, t + .28, .09, .15, 2500); }
+  else if(kind === 'meow'){ glide('sawtooth', 520, 900, t, .22, .22, 1800); glide('sawtooth', 900, 480, t + .22, .42, .22, 1500); }
+  else if(kind === 'squeak'){ glide('sine', 1400, 2300, t, .16, .25, 5000); glide('sine', 1800, 2600, t + .2, .12, .2, 5000); }
+  else if(kind === 'purr'){
+    const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 62; l.frequency.value = 24; lg.gain.value = .12; g.gain.value = .12;
+    l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(master);
+    o.start(t); l.start(t); g.gain.setTargetAtTime(0, t + .9, .15); o.stop(t + 1.6); l.stop(t + 1.6);
+  }
+};
+
+/* Blue tulips on the left and right sides */
+const TULIP = `<svg viewBox="0 0 80 200" aria-hidden="true">
+  <!-- stem -->
+  <path d="M40 199 C41 160 38 128 40 92" stroke="url(#gStem)" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <!-- leaves -->
+  <path d="M40 196 C14 186 4 150 10 112 C14 100 18 96 20 94 C22 126 34 158 40 196Z" fill="url(#gLeaf)"/>
+  <path d="M40 196 C18 170 14 134 20 96" stroke="#a9c78f" stroke-opacity=".55" stroke-width="1" fill="none"/>
+  <path d="M40 190 C66 180 76 148 71 116 C68 106 64 102 62 100 C60 130 48 160 40 190Z" fill="url(#gLeaf)"/>
+  <path d="M40 190 C60 166 66 136 62 102" stroke="#a9c78f" stroke-opacity=".55" stroke-width="1" fill="none"/>
+  <!-- back petals -->
+  <path d="M40 98 C18 96 8 70 13 40 C16 26 24 16 33 12 C34 34 38 64 40 98Z" fill="url(#gPetalA)"/>
+  <path d="M40 98 C62 96 72 70 67 40 C64 26 56 16 47 12 C46 34 42 64 40 98Z" fill="url(#gPetalA)"/>
+  <path d="M40 98 C27 88 25 44 40 8 C55 44 53 88 40 98Z" fill="url(#gPetalB)"/>
+  <!-- front petals -->
+  <path d="M40 100 C20 100 11 78 19 48 C25 34 32 28 41 25 C37 56 38 82 40 100Z" fill="url(#gPetalC)"/>
+  <path d="M40 100 C60 100 69 78 61 48 C55 34 48 28 39 25 C43 56 42 82 40 100Z" fill="url(#gPetalC)"/>
+  <!-- petal veins + soft highlights -->
+  <g fill="none" stroke="#dbe7ff" stroke-opacity=".35" stroke-width=".9" stroke-linecap="round">
+    <path d="M40 94 C34 70 33 44 40 14"/><path d="M30 92 C20 76 20 56 26 40"/><path d="M50 92 C60 76 60 56 54 40"/>
+    <path d="M36 96 C30 80 28 62 32 46"/><path d="M44 96 C50 80 52 62 48 46"/>
+  </g>
+  <path d="M26 38 C28 30 33 25 38 24" stroke="#ffffff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M54 40 C52 32 47 27 43 26" stroke="#ffffff" stroke-opacity=".3" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+function plant(id, heights, flip){
+  const box = document.getElementById(id);
+  heights.forEach((h, i) => {
+    const t = document.createElement('div');
+    t.className = 'tulip'; t.style.setProperty('--d', (2.4 + Math.random()*2).toFixed(1) + 's');
+    t.style.setProperty('--g', (i*0.25) + 's'); t.style.marginBottom = h + 'px';
+    t.innerHTML = TULIP; if(flip && i % 2) t.style.transform = 'scaleX(-1)';
+    box.appendChild(t);
+  });
+}
+plant('tulipsL', [0, 26, 8, 34], false);
+plant('tulipsR', [34, 8, 26, 0], true);
+window.bloom = () => document.querySelectorAll('.tulip svg').forEach((el, i) => {
+  el.classList.remove('bloom'); void el.getBoundingClientRect(); el.style.animationDelay = (i*60) + 'ms'; el.classList.add('bloom');
+});
+
+/* Resolve the first image URL that actually loads (or '' if none) */
+window.tryImg = (urls) => new Promise(resolve => {
+  let i = 0, done = false;
+  const finish = v => { if(!done){ done = true; resolve(v); } };
+  const next = () => {
+    if(i >= urls.length) return finish('');
+    const u = urls[i++], im = new Image(); let moved = false;
+    const skip = () => { if(!moved){ moved = true; next(); } };
+    im.referrerPolicy = 'no-referrer';
+    im.onload = () => finish(u); im.onerror = skip; setTimeout(skip, 7000);
+    im.src = u;
+  };
+  next();
+});
+window.setMuted = (m) => { muted = m; if(master) master.gain.value = m ? 0 : .8; };
+
+document.getElementById('open').onclick = () => {
+  startAudio();
+  document.getElementById('gate').classList.add('gone');
+  setTimeout(() => window.fanfare(), 350);
+};
+const muteBtn = document.getElementById('mute');
+muteBtn.onclick = () => {
+  muted = !muted; window.setMuted(muted);
+  muteBtn.textContent = 'Sound: ' + (muted ? 'off' : 'on'); muteBtn.setAttribute('aria-pressed', muted);
+};
+</script>
+
+<!-- ---------- The brains of the site (Python via PyScript) ---------- -->
+<script type="py">
+import random
+import asyncio
+from pyodide.http import pyfetch
+from pyodide.ffi import to_js
+from pyscript import document, window
+from pyodide.ffi import create_proxy
+
+MESSAGES = [
+    "You studied. You showed up. That already counts for so much.",
+    "Take a deep breath. You know more than you think you do.",
+    "One question at a time. You can do every single one of them.",
+    "If you get stuck, skip it, breathe, and come back. Future you will solve it.",
+    "I'm so proud of you, Yukki, no matter what the score says.",
+    "Smart, hardworking, and brave. That's the person walking into that quiz.",
+    "Even from Cebu to here, I can feel how much you care. Go get it.",
+    "Trust your first instinct. It's been trained by all your studying.",
+    "You are not alone in there. I'm with you in every answer.",
+    "Mistakes are just plot twists. You'll still win the story.",
+    "After the quiz, we're playing games and watching a movie together. Deal?",
+    "You've handled harder things than this. Quiz, you're about to lose.",
+]
+
+state = {"count": 0, "deck": []}
+
+def next_message():
+    if not state["deck"]:
+        state["deck"] = MESSAGES[:]
+        random.shuffle(state["deck"])
+    return state["deck"].pop()
+
+
+FALLBACK_CATS = ["Siamese", "Persian", "Maine Coon", "Bengal", "Ragdoll", "Sphynx", "British Shorthair"]
+FALLBACK_DOGS = ["Corgi", "Husky", "Shiba Inu", "Golden Retriever", "Pug", "Dalmatian", "Beagle"]
+DOG_SOUNDS = ["bark", "woof", "yip"]
+CAT_SOUNDS = ["meow", "purr", "squeak"]
+
+async def get_json(url):
+    resp = await pyfetch(url)
+    return await resp.json()
+
+async def first_working(cands, fallback_name):
+    for url, name in cands:
+        ok = await window.tryImg(to_js([url]))
+        if ok:
+            return ok, name
+    return None, fallback_name
+
+async def get_dog():
+    cands = []
+    try:
+        data = await get_json("https://dog.ceo/api/breeds/image/random/4")
+        for url in data["message"]:
+            parts = url.split("/breeds/")[1].split("/")[0].split("-")
+            cands.append((url, " ".join(reversed(parts)).title()))
+    except Exception:
+        pass
+    return await first_working(cands, random.choice(FALLBACK_DOGS))
+
+cat_breeds = []
+last_cat = {"id": None}
+
+async def get_cat():
+    cands = []
+    try:
+        if not cat_breeds:
+            data = await get_json("https://api.thecatapi.com/v1/breeds")
+            cat_breeds.extend(b for b in data if b.get("id"))
+        breed = random.choice([b for b in cat_breeds if b["id"] != last_cat["id"]])
+        last_cat["id"] = breed["id"]
+        pics = await get_json(f"https://api.thecatapi.com/v1/images/search?breed_ids={breed['id']}&limit=3")
+        cands += [(pic["url"], breed["name"]) for pic in pics]
+    except Exception:
+        pass
+    cands.append((f"https://cataas.com/cat?width=500&height=500&t={random.random()}", "Cute kitty"))
+    return await first_working(cands, random.choice(FALLBACK_CATS))
+
+def make_card(url, breed, emoji, kind):
+    card = document.createElement("div")
+    card.className = "pet " + kind
+    pic = f'<img src="{url}" alt="{breed}" referrerpolicy="no-referrer">' if url else f'<div class="big">{emoji}</div>'
+    card.innerHTML = f'{pic}{breed}<small>{emoji} says hi, Yukki!</small>'
+    return card
+
+async def spawn_pets():
+    (dog_url, dog_breed), (cat_url, cat_breed) = await asyncio.gather(get_dog(), get_cat())
+    row = document.createElement("div")
+    row.className = "petrow"
+    row.appendChild(make_card(cat_url, cat_breed, "🐱", "cat"))
+    row.appendChild(make_card(dog_url, dog_breed, "🐶", "dog"))
+    document.getElementById("pets").appendChild(row)
+    window.setTimeout(create_proxy(lambda: row.remove()), 4800)
+    window.petSound(random.choice(CAT_SOUNDS), 0)
+    window.petSound(random.choice(DOG_SOUNDS), 0.5)
+
+def show_banner():
+    banner = document.getElementById("yay")
+    banner.classList.remove("show")
+    banner.offsetHeight  # restart the animation
+    banner.classList.add("show")
+
+def catch_star(event):
+    state["count"] += 1
+    n = state["count"]
+    box = document.getElementById("msg")
+    box.textContent = next_message()
+    box.style.animation = "none"
+    box.offsetHeight  # restart the pop animation
+    box.style.animation = ""
+    rect = document.getElementById("star").getBoundingClientRect()
+    window.launchStar(rect.left + rect.width / 2, rect.top)
+    window.playChime(n)
+    show_banner()
+    window.bloom()
+    asyncio.ensure_future(spawn_pets())
+    if n % 5 == 0:
+        window.fanfare()
+        document.getElementById("count").textContent = f"{n} lucky stars! Extra luck unlocked!"
+    else:
+        document.getElementById("count").textContent = f"{n} lucky star{'s' if n != 1 else ''} caught"
+
+btn = document.getElementById("star")
+btn.addEventListener("click", create_proxy(catch_star))
+
+document.getElementById("msg").textContent = next_message()
+btn.disabled = False
+</script>
+</body>
+</html>
